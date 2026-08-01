@@ -1,0 +1,294 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local Event = ReplicatedStorage:WaitForChild("SpawnLuckyBlock")
+
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "Yufew"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+
+
+-- Main Frame
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0,320,0,230)
+Frame.Position = UDim2.new(0.5,-160,0.5,-115)
+Frame.BackgroundColor3 = Color3.fromRGB(12,12,12)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true
+Frame.Parent = gui
+
+
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,22)
+corner.Parent = Frame
+
+
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(255,255,255)
+stroke.Transparency = 0.75
+stroke.Thickness = 1.5
+stroke.Parent = Frame
+
+
+
+-- Scale System
+
+local UIScale = Instance.new("UIScale")
+UIScale.Scale = 1
+UIScale.Parent = Frame
+
+
+
+-- Title
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,-100,0,50)
+Title.Position = UDim2.new(0,25,0,10)
+Title.BackgroundTransparency = 1
+Title.Text = "Yufew"
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.TextSize = 32
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Frame
+
+
+
+-- Close Button
+
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0,40,0,40)
+Close.Position = UDim2.new(1,-55,0,15)
+Close.BackgroundColor3 = Color3.fromRGB(255,255,255)
+Close.Text = "×"
+Close.TextColor3 = Color3.fromRGB(20,20,20)
+Close.TextSize = 28
+Close.Font = Enum.Font.GothamBold
+Close.Parent = Frame
+
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(1,0)
+closeCorner.Parent = Close
+
+
+
+-- Spawn Button
+
+local Button = Instance.new("TextButton")
+Button.Size = UDim2.new(0,240,0,60)
+Button.Position = UDim2.new(0.5,-120,0.45,-10)
+Button.BackgroundColor3 = Color3.fromRGB(255,255,255)
+Button.Text = "Spawn Lucky Block"
+Button.TextColor3 = Color3.fromRGB(20,20,20)
+Button.TextSize = 20
+Button.Font = Enum.Font.GothamBold
+Button.Parent = Frame
+
+
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0,16)
+btnCorner.Parent = Button
+
+
+
+-- Size Selector
+
+local SizeFrame = Instance.new("Frame")
+SizeFrame.Size = UDim2.new(0,150,0,35)
+SizeFrame.Position = UDim2.new(0.5,-75,1,-45)
+SizeFrame.BackgroundTransparency = 1
+SizeFrame.Parent = Frame
+
+
+
+local function CreateSizeButton(text, position)
+
+	local btn = Instance.new("TextButton")
+
+	btn.Size = UDim2.new(0,40,0,30)
+	btn.Position = position
+	btn.BackgroundColor3 = Color3.fromRGB(255,255,255)
+	btn.Text = text
+	btn.TextColor3 = Color3.fromRGB(20,20,20)
+	btn.TextSize = 16
+	btn.Font = Enum.Font.GothamBold
+	btn.Parent = SizeFrame
+
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0,10)
+	c.Parent = btn
+
+
+	return btn
+
+end
+
+
+
+local Small = CreateSizeButton(
+	"S",
+	UDim2.new(0,0,0,0)
+)
+
+
+local Medium = CreateSizeButton(
+	"M",
+	UDim2.new(0,55,0,0)
+)
+
+
+local Large = CreateSizeButton(
+	"L",
+	UDim2.new(0,110,0,0)
+)
+
+
+
+Small.MouseButton1Click:Connect(function()
+
+	UIScale.Scale = 0.8
+
+end)
+
+
+
+Medium.MouseButton1Click:Connect(function()
+
+	UIScale.Scale = 1
+
+end)
+
+
+
+Large.MouseButton1Click:Connect(function()
+
+	UIScale.Scale = 1.3
+
+end)
+
+
+
+-- Open Button
+
+local Open = Instance.new("TextButton")
+
+Open.Size = UDim2.new(0,65,0,35)
+Open.Position = UDim2.new(0,20,0.5,0)
+Open.BackgroundColor3 = Color3.fromRGB(12,12,12)
+Open.Text = "Y"
+Open.TextColor3 = Color3.fromRGB(255,255,255)
+Open.TextSize = 20
+Open.Font = Enum.Font.GothamBold
+Open.Visible = false
+Open.Active = true
+Open.Parent = gui
+
+
+
+local openCorner = Instance.new("UICorner")
+openCorner.CornerRadius = UDim.new(1,0)
+openCorner.Parent = Open
+
+
+
+-- Open Close
+
+Close.MouseButton1Click:Connect(function()
+
+	Frame.Visible = false
+	Open.Visible = true
+
+end)
+
+
+
+Open.MouseButton1Click:Connect(function()
+
+	Frame.Visible = true
+	Open.Visible = false
+
+end)
+
+
+
+-- Spawn
+
+Button.MouseButton1Click:Connect(function()
+
+	Event:FireServer()
+
+end)
+
+
+
+-- Drag Y Button
+
+local dragging = false
+local dragStart
+local startPos
+
+
+
+Open.InputBegan:Connect(function(input)
+
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+
+		dragging = true
+		dragStart = input.Position
+		startPos = Open.Position
+
+	end
+
+end)
+
+
+
+UserInputService.InputChanged:Connect(function(input)
+
+	if dragging then
+
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch then
+
+
+			local delta = input.Position - dragStart
+
+
+			Open.Position = UDim2.new(
+				startPos.X.Scale,
+				startPos.X.Offset + delta.X,
+				startPos.Y.Scale,
+				startPos.Y.Offset + delta.Y
+			)
+
+		end
+
+	end
+
+end)
+
+
+
+UserInputService.InputEnded:Connect(function(input)
+
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+
+		dragging = false
+
+	end
+
+end)
